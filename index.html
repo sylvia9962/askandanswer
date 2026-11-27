@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff7d6">
+<title>Ask &amp; Answer · 课堂口语练习</title>
+<style>
+  :root{
+    --ink:#27324b;
+    --muted:#7f889c;
+    --yellow:#ffc83d;
+    --pink:#ff5d8f;
+    --orange:#ff9f1c;
+    --red:#c53b32;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; overflow:hidden; color:var(--ink); user-select:none; -webkit-user-select:none;
+    font-family:"Comic Sans MS","Chalkboard SE","Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 680px at 2% 4%, rgba(255,207,77,.52), transparent 65%),
+      radial-gradient(820px 620px at 99% 2%, rgba(255,129,177,.36), transparent 64%),
+      radial-gradient(900px 720px at 95% 100%, rgba(86,184,255,.35), transparent 66%),
+      radial-gradient(800px 640px at 0% 100%, rgba(82,222,146,.32), transparent 64%),
+      linear-gradient(155deg,#fffdf1 0%,#fff6fb 50%,#effaff 100%);
+  }
+  .bubbles{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;}
+  .bubbles span{position:absolute; display:block; border-radius:50%; background:rgba(255,255,255,.40); box-shadow:inset 0 0 0 2px rgba(255,255,255,.28); animation:floaty 10s ease-in-out infinite;}
+  .bubbles span:nth-child(1){width:90px;height:90px;left:2%;top:22%;animation-delay:-1s;}
+  .bubbles span:nth-child(2){width:46px;height:46px;left:92%;top:39%;animation-delay:-4s;}
+  .bubbles span:nth-child(3){width:140px;height:140px;left:85%;top:83%;opacity:.35;animation-delay:-6s;}
+  .bubbles span:nth-child(4){width:38px;height:38px;left:9%;top:82%;animation-delay:-2s;}
+  @keyframes floaty{0%,100%{transform:translate3d(0,0,0) scale(1);}50%{transform:translate3d(8px,-18px,0) scale(1.08);}}
+
+  button{font:inherit;}
+  .app{
+    position:relative; z-index:1; height:100dvh; max-width:1640px; margin:0 auto;
+    padding:clamp(8px,1.5vh,18px) clamp(12px,2vw,32px) clamp(10px,1.8vh,20px);
+    display:flex; flex-direction:column; gap:clamp(8px,1.4vh,16px);
+  }
+
+  .topbar{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:clamp(56px,8.2vh,86px);}
+  .brand{display:flex; align-items:center; gap:.65em;}
+  .logo{
+    width:clamp(48px,6.9vh,68px); height:clamp(48px,6.9vh,68px); border-radius:24px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(150deg,#fff8c8,#ffd34d);
+    border:4px solid #fff; box-shadow:0 6px 0 rgba(226,157,0,.20),0 12px 26px rgba(226,157,0,.14);
+    font-size:clamp(27px,4.2vh,42px); transform:rotate(-3deg);
+  }
+  .brand h1{margin:0; font-size:clamp(24px,3.8vh,40px); line-height:1; letter-spacing:.01em; white-space:nowrap;}
+  .brand p{margin:.32em 0 0; font-size:clamp(9px,1.4vh,14px); font-weight:900; letter-spacing:.16em; color:#8b94a7; white-space:nowrap;}
+  .tools{display:flex; align-items:center; gap:8px;}
+  .icon-btn{
+    height:clamp(40px,5.6vh,52px); min-width:clamp(40px,5.6vh,52px); padding:0 .68em;
+    border:3px solid #fff; border-radius:999px; background:#fff; color:var(--ink);
+    display:flex; align-items:center; justify-content:center; gap:.3em;
+    font-size:clamp(12px,1.7vh,17px); font-weight:900; cursor:pointer;
+    box-shadow:0 5px 0 rgba(39,50,75,.10); transition:transform .12s,box-shadow .12s;
+  }
+  .icon-btn:hover{transform:translateY(-2px); box-shadow:0 7px 0 rgba(39,50,75,.11);}
+  .icon-btn:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(39,50,75,.10);}
+  .icon-btn svg{width:1.06em;height:1.06em;display:block;}
+  #soundBtn{width:clamp(40px,5.6vh,52px); padding:0; font-size:clamp(17px,2.4vh,23px);}
+
+  .stage{
+    flex:1; min-height:0; width:100%;
+    display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+    gap:clamp(14px,2vw,30px);
+  }
+
+  /* ---------------- left question card ---------------- */
+  .question-card{
+    position:relative; min-height:0; height:100%;
+    border:clamp(4px,.65vh,6px) solid #fff; border-radius:clamp(26px,4.4vh,44px);
+    padding:clamp(18px,3.2vh,34px) clamp(18px,3vw,38px);
+    display:flex; flex-direction:column; align-items:center;
+    box-shadow:0 12px 0 rgba(39,50,75,.08),0 24px 60px rgba(64,77,112,.13);
+    overflow:hidden;
+    background:linear-gradient(155deg,#fff9d9,#ffe9bd 70%,#ffdf9c);
+  }
+  .question-card::before{
+    content:"“"; position:absolute; left:clamp(16px,2vw,26px); top:clamp(12px,1.6vh,20px);
+    font-family:Georgia,serif; font-size:clamp(70px,14vh,150px); line-height:1;
+    color:rgba(255,255,255,.55); pointer-events:none;
+  }
+  .question-card[data-role="answer"]{
+    background:linear-gradient(155deg,#fff0f6,#ffdceb 70%,#ffc9df);
+  }
+  .question-card[data-role="answer"]::before{color:rgba(255,255,255,.5);}
+  .role-wrap{position:relative; z-index:1; text-align:center; flex:0 0 auto;}
+  .role{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:clamp(180px,20vw,310px); padding:.28em .9em;
+    border-radius:999px; background:var(--orange); color:#fff;
+    font-size:clamp(28px,4.6vh,54px); font-weight:900; line-height:1.15;
+    letter-spacing:.01em; box-shadow:0 7px 0 #c56c00;
+  }
+  .question-card[data-role="answer"] .role{background:var(--pink); box-shadow:0 7px 0 #b72c5b;}
+  .role-cn{margin-top:.55em; font-size:clamp(12px,1.8vh,18px); font-weight:900; letter-spacing:.08em; color:#b16b17;}
+  .question-card[data-role="answer"] .role-cn{color:#b43963;}
+
+  .prompt-wrap{position:relative; z-index:1; flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; padding:clamp(8px,2vh,20px) 0;}
+  .prompt{
+    width:100%; text-align:center;
+    font-size:clamp(26px,4.6vh,62px);
+    line-height:1.25; font-weight:900; letter-spacing:.005em;
+    color:#26324c;
+    animation:promptIn .36s cubic-bezier(.2,1.3,.45,1) both;
+  }
+  @keyframes promptIn{from{opacity:0; transform:translateY(12px) scale(.975);}to{opacity:1; transform:translateY(0) scale(1);}}
+  .blank{
+    display:inline-block; width:3.7em; height:.92em; vertical-align:-.08em;
+    border-bottom:clamp(3px,.45vh,5px) solid #d27100; margin:0 .12em;
+  }
+  .question-card[data-role="answer"] .blank{border-bottom-color:#c9376a;}
+
+  .hint{position:relative; z-index:1; flex:0 0 auto; text-align:center; color:#9a7539; font-size:clamp(11px,1.55vh,15px); font-weight:900; letter-spacing:.04em; margin-bottom:clamp(10px,1.8vh,18px);}
+  .question-card[data-role="answer"] .hint{color:#a64b70;}
+
+  .next-btn{
+    position:relative; z-index:1; flex:0 0 auto;
+    width:min(100%, 360px); min-height:clamp(54px,8.4vh,82px);
+    display:flex; align-items:center; justify-content:center; gap:.35em;
+    border:3px solid #fff; border-radius:999px; cursor:pointer;
+    font-size:clamp(22px,3.2vh,36px); font-weight:900; color:#fff;
+    background:linear-gradient(145deg,#ffad35,#f36b20);
+    box-shadow:0 8px 0 #b84b0a,0 14px 26px rgba(184,75,10,.18);
+    transition:transform .12s,box-shadow .12s,filter .12s;
+  }
+  .next-btn:hover{filter:brightness(1.04); transform:translateY(-2px); box-shadow:0 10px 0 #b84b0a,0 16px 28px rgba(184,75,10,.20);}
+  .next-btn:active{transform:translateY(5px); box-shadow:0 3px 0 #b84b0a;}
+  .next-btn .refresh{font-size:1.12em; line-height:1;}
+
+  /* ---------------- right calendar ---------------- */
+  .calendar-side{min-height:0; width:100%; display:flex; align-items:center; justify-content:center;}
+  .calendar{
+    height:min(100%, 760px); aspect-ratio:.9; max-width:100%;
+    display:flex; flex-direction:column; overflow:hidden;
+    background:#fffaf0; border:clamp(4px,.65vh,6px) solid #fff;
+    border-radius:clamp(20px,3.4vh,32px);
+    box-shadow:0 12px 0 rgba(39,50,75,.10),0 28px 60px rgba(79,68,60,.16);
+  }
+  .cal-head{
+    flex:0 0 17%; min-height:0; padding:0 8%;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:linear-gradient(145deg,#d4473e,#bc302b);
+    color:#fff;
+  }
+  .cal-month{font-family:"Arial Black",Arial,Helvetica,sans-serif; font-size:clamp(27px,4.1vh,52px); line-height:1; letter-spacing:.015em; font-weight:900; text-transform:uppercase;}
+  .cal-cn{font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:clamp(18px,2.6vh,32px); font-weight:700; opacity:.82; letter-spacing:.06em;}
+  .cal-week{
+    flex:0 0 9%; display:grid; grid-template-columns:repeat(7,1fr); align-items:center;
+    padding:0 4%; color:#bfae9a; font-family:Arial,Helvetica,sans-serif;
+    font-size:clamp(10px,1.45vh,15px); font-weight:700; letter-spacing:.08em; text-align:center;
+  }
+  .cal-grid{
+    flex:1; min-height:0; display:grid; grid-template-columns:repeat(7,1fr); grid-template-rows:repeat(6,1fr);
+    padding:0 4% 4%;
+  }
+  .cal-day{display:flex; align-items:center; justify-content:center; min-width:0; min-height:0;}
+  .cal-day .num{
+    display:flex; align-items:center; justify-content:center;
+    width:clamp(28px,3.8vh,48px); height:clamp(28px,3.8vh,48px);
+    border-radius:50%; font-family:Arial,Helvetica,sans-serif;
+    font-size:clamp(15px,2.2vh,28px); font-weight:800; color:#343434;
+  }
+  .cal-day.selected .num{
+    background:#f4511e; color:#fff; box-shadow:0 4px 0 rgba(177,56,13,.22);
+  }
+  .cal-day.selected{animation:dayIn .3s cubic-bezier(.2,1.5,.5,1);}
+  @keyframes dayIn{from{transform:scale(.7); opacity:.4;}to{transform:scale(1); opacity:1;}}
+
+  .footer{flex:0 0 auto; text-align:center; color:#8d97aa; font-size:clamp(10px,1.4vh,14px); font-weight:900; letter-spacing:.05em;}
+  .footer b{color:#6e7890;}
+
+  @media (max-width: 900px){
+    body{overflow:auto;}
+    .app{height:auto; min-height:100dvh;}
+    .brand p{display:none;}
+    .stage{grid-template-columns:1fr; min-height:auto;}
+    .question-card{min-height:420px;}
+    .calendar-side{min-height:0;}
+    .calendar{height:auto; width:min(100%, 560px); aspect-ratio:.9; max-height:none;}
+    .footer{display:none;}
+  }
+  @media (max-width: 620px){
+    .brand h1{font-size:20px;}
+    .logo{width:42px;height:42px;border-radius:16px;font-size:23px;}
+    .question-card{min-height:380px; border-radius:24px;}
+    .prompt{font-size:clamp(24px,7vw,38px);}
+    .role{font-size:30px; min-width:180px;}
+    #fullBtn span{display:none;}
+    #fullBtn{width:42px; min-width:42px; padding:0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">💬</div>
+      <div>
+        <h1>Ask &amp; Answer</h1>
+        <p>BIRTHDAY &amp; DATE · 课堂口语</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="icon-btn" id="soundBtn" type="button" title="声音开关" aria-label="声音开关">🔊</button>
+      <button class="icon-btn" id="fullBtn" type="button" title="全屏" aria-label="全屏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <span id="fullLabel">全屏</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="question-card" id="questionCard" data-role="ask" aria-live="polite">
+      <div class="role-wrap">
+        <div class="role" id="role">You ask</div>
+        <div class="role-cn" id="roleCn">你来问</div>
+      </div>
+      <div class="prompt-wrap"><div class="prompt" id="prompt">When is your birthday?</div></div>
+      <div class="hint" id="hint">看看右边的日历，和同伴问答吧</div>
+      <button class="next-btn" id="nextBtn" type="button"><span class="refresh" aria-hidden="true">🔄</span><span>下一题</span></button>
+    </section>
+
+    <section class="calendar-side" aria-label="日期日历">
+      <div class="calendar" id="calendar">
+        <div class="cal-head">
+          <div class="cal-month" id="calMonth">OCTOBER</div>
+          <div class="cal-cn" id="calCn">十月</div>
+        </div>
+        <div class="cal-week" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">看一看日历 · 说一说日期 · 按 <b>Enter</b> 也可以换题</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var YEAR = 2026;
+  var MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  var CN_MONTHS = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+
+  var ASK_PROMPTS = [
+    'When is your birthday?',
+    'When is his birthday?',
+    'When is her birthday?',
+    'When were you born?',
+    'When was he born?',
+    'When was she born?'
+  ];
+  var ANSWER_PROMPTS = [
+    "It's in ______.",
+    "It's on ______.",
+    'I was born on ______.',
+    'He was born on ______.',
+    'She was born on ______.'
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { role:'', prompt:'', month:0, day:1 };
+  var audio = null, muted = false;
+
+  function rand(n){ return Math.floor(Math.random()*n); }
+
+  function tone(freq,dur,type,vol,delay){
+    if(muted) return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!audio) audio=new AC();
+      if(audio.state==='suspended') audio.resume();
+      var t0=audio.currentTime+(delay||0);
+      var o=audio.createOscillator(), g=audio.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(freq,t0);
+      o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.0001,t0);
+      g.gain.exponentialRampToValueAtTime(vol||.08,t0+.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+      o.start(t0); o.stop(t0+dur+.03);
+    }catch(e){}
+  }
+
+  function promptHTML(text){
+    return text.replace(/______/g,'<span class="blank" aria-hidden="true"></span>');
+  }
+
+  function renderCalendar(month,day){
+    $('calMonth').textContent=MONTHS[month];
+    $('calCn').textContent=CN_MONTHS[month];
+    var first=new Date(YEAR,month,1).getDay();
+    var days=new Date(YEAR,month+1,0).getDate();
+    var cells=[];
+    for(var i=0;i<first;i++) cells.push(null);
+    for(var d=1;d<=days;d++) cells.push(d);
+    while(cells.length<42) cells.push(null);
+    var html='';
+    for(var k=0;k<42;k++){
+      var dayNum=cells[k];
+      if(dayNum===null){ html+='<div class="cal-day" aria-hidden="true"></div>'; }
+      else{
+        html+='<div class="cal-day'+(dayNum===day?' selected':'')+'"><span class="num">'+dayNum+'</span></div>';
+      }
+    }
+    $('calGrid').innerHTML=html;
+    $('calendar').setAttribute('aria-label',MONTHS[month]+' '+day+' 日历');
+  }
+
+  function renderQuestion(){
+    var role=state.role;
+    $('questionCard').dataset.role=role;
+    $('role').textContent=role==='ask'?'You ask':'You answer';
+    $('roleCn').textContent=role==='ask'?'你来问':'你来答';
+    $('prompt').innerHTML=promptHTML(state.prompt);
+    $('hint').textContent=role==='ask'?'看看右边的日历，和同伴问答吧':'看橙色圈出的日期，补全句子吧';
+    $('prompt').style.animation='none';
+    void $('prompt').offsetWidth;
+    $('prompt').style.animation='';
+    renderCalendar(state.month,state.day);
+  }
+
+  function nextQuestion(){
+    var role=Math.random()<.5?'ask':'answer';
+    var list=role==='ask'?ASK_PROMPTS:ANSWER_PROMPTS;
+    var prompt=list[rand(list.length)];
+    var month=rand(12);
+    var days=new Date(YEAR,month+1,0).getDate();
+    var day=1+rand(days);
+    // avoid an exactly identical round
+    var guard=0;
+    while((role===state.role&&prompt===state.prompt&&month===state.month&&day===state.day)&&guard<20){
+      role=Math.random()<.5?'ask':'answer';
+      list=role==='ask'?ASK_PROMPTS:ANSWER_PROMPTS;
+      prompt=list[rand(list.length)];
+      month=rand(12);
+      days=new Date(YEAR,month+1,0).getDate();
+      day=1+rand(days);
+      guard++;
+    }
+    state.role=role; state.prompt=prompt; state.month=month; state.day=day;
+    renderQuestion();
+    tone(560,.06,'sine',.05,0);
+  }
+
+  $('nextBtn').addEventListener('click',nextQuestion);
+  $('soundBtn').addEventListener('click',function(){
+    muted=!muted;
+    $('soundBtn').textContent=muted?'🔇':'🔊';
+    $('soundBtn').setAttribute('aria-label',muted?'打开声音':'关闭声音');
+    if(!muted) tone(660,.08,'sine',.06,0);
+  });
+  $('fullBtn').addEventListener('click',function(){
+    if(!document.fullscreenElement){
+      var el=document.documentElement;
+      if(el.requestFullscreen) el.requestFullscreen();
+    }else if(document.exitFullscreen){
+      document.exitFullscreen();
+    }
+  });
+  document.addEventListener('fullscreenchange',function(){
+    var label=$('fullLabel');
+    if(label) label.textContent=document.fullscreenElement?'退出':'全屏';
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nextQuestion(); }
+  });
+
+  nextQuestion();
+})();
+</script>
+</body>
+</html>
